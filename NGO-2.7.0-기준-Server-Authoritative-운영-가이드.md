@@ -1,4 +1,4 @@
-## 1) Server Authoritative가 완전 기본값
+## 1) Server Authoritative는 기본 전제
 >2.7.0에서도 이동·스폰·데미지·인벤토리 등은 전부 서버 권한 모델을 기본으로 함
 >Client가 Transform을 직접 조작하는 것은 금지
 >NetworkTransform은 여전히 "서버가 값을 OWNING"하는 구조가 기본
