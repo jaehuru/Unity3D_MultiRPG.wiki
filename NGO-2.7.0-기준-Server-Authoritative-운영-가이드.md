@@ -71,11 +71,33 @@ NPC = 서버만 NavMeshAgent 사용
 - NetcodeMessagingSystem의 GC 비용 감소했지만 대량 RPC 스팸은 여전히 금지  
 
 ## 10) NGO 2.7.0에서 절대 하면 안 되는 것
-- 클라이언트가 NavMeshAgent를 직접 돌리는 것  
-- 클라이언트가 Transform.position 업데이트  
-- Skill 데미지를 클라에서 먼저 계산  
-- Spawn/Despawn을 클라이언트가 호출  
-- Inventory를 클라 로컬에서 변경  
-- NetworkVariable을 클라가 직접 수정  
-- Physics 충돌판정을 클라이언트에서 수행  
-- Animation 이벤트 기반으로 데미지를 클라에서 넣는 것  
+
+### 클라이언트 주도 게임 로직
+- 클라이언트가 NavMeshAgent 직접 제어
+- 클라이언트가 Transform.position 직접 변경
+- 스킬 데미지를 클라이언트에서 계산
+- Spawn / Despawn을 클라이언트가 호출
+- 인벤토리를 클라이언트 로컬에서 변경
+- NetworkVariable을 클라이언트가 직접 수정
+- Physics 충돌 판정을 클라이언트에서 수행
+- Animation Event 기반으로 클라이언트에서 데미지 적용
+
+### 네트워크 / 흐름 제어
+- 클라이언트에서 async / await로 서버 흐름 제어
+- async void RPC 사용
+- 승인(ConnectionApproval) 중 GameObject 조작
+- ClientRpc로 상태 변경 수행
+
+### 신뢰 위반 / 검증 누락
+- 클라이언트가 넘긴 NetworkObject 참조를 그대로 신뢰
+- 클라이언트 기준 쿨타임 / 시간 계산(Time.time, deltaTime)
+- 클라이언트 Health / State 캐싱 및 판정
+
+### 잘못된 동기화 사용
+- NetworkVariable OnValueChanged 안에서 게임 로직 실행
+- 서버 오브젝트를 클라이언트에서 Enable / Disable
+- NavMeshAgent와 Rigidbody를 클라이언트 기준으로 혼용 제어
+
+### 서버 전용 규칙 위반
+- IsServer 체크 없는 Update / Coroutine / AnimationEvent
+- 서버 결정 로직을 클라이언트에서 분기 처리
